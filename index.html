@@ -4,9 +4,39 @@
     ><meta charset="utf-8" /><meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
-    /><meta name="theme-color" content="#02050e" /><title
-      >RPG LIFE · Monarque &amp; Shinobi</title
+    /><!-- Incrémenter la version visible dans le titre et les Paramètres à chaque livraison. --><meta name="theme-color" content="#02050e" /><title
+      >RPG LIFE v7.10 · Monarque &amp; Shinobi</title
     ><style>
+#history .panel:has(#miniLog),#history .panel:has(#stats) {display:none!important}
+.habit-plan,.exercise-trend,.history-date-filter {margin:12px 0;padding:12px;border:1px solid #405677;border-radius:10px}
+.habit-plan summary,.exercise-trend summary,.xp-balance summary {cursor:pointer;padding:8px 0;font-weight:700}
+.habit-plan fieldset {margin:10px 0;min-width:0;border:1px solid #405677}
+.habit-days,.history-date-filter {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.habit-days label {display:flex;align-items:center;gap:4px;padding:5px}
+.habit-plan form>label,.exercise-trend label {display:block;margin:8px 0}
+.habit-plan input[type=date],.history-date-filter input,.exercise-trend select {min-height:44px;background:#102038;color:#eef7ff;border:1px solid #405677;border-radius:8px;font-size:16px;max-width:100%}
+.habit-plan button,.history-date-filter button {min-height:44px;background:#193454;color:#eef7ff;border:1px solid #405677;border-radius:8px;padding:6px 10px}
+.exercise-trend svg {display:block;width:100%;max-width:640px}
+
+.xp-chart {min-width:0}
+.xp-day-nav {display:flex;align-items:end;gap:8px}
+.xp-day-nav label {flex:1;min-width:0;display:grid;gap:4px}
+.xp-day-nav button,.xp-day-nav select {min-height:44px;border:1px solid #405677;border-radius:8px;background:#102038;color:#eef7ff}
+.xp-day-nav button {min-width:44px;font-size:22px}
+.xp-day-nav button:disabled {opacity:.4}
+.xp-day-nav select {width:100%;font-size:16px}
+.xp-day-detail {display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:12px 0;color:#dceaff}
+.xp-day-detail span,.xp-chart-legend {color:#aebed4;font-size:13px}
+.xp-chart-scroll {overflow-x:auto;padding-bottom:26px}
+.xp-chart-days {position:relative;display:grid;grid-template-columns:repeat(var(--days),minmax(40px,1fr));min-width:max-content;height:142px}
+.xp-chart-days::before {content:"";position:absolute;bottom:var(--zero);width:100%;border-top:1px solid #607490;pointer-events:none}
+.xp-chart-day {position:relative;background:none;border:0;padding:0 3px;color:#aebed4}
+.xp-chart-day[aria-pressed=true] {background:#80baff24;color:#fff}
+.xp-chart-bar {position:absolute;left:6px;right:6px;bottom:var(--base);height:max(2px,var(--height));background:var(--xp-color);border-radius:3px}
+.xp-chart-date {position:absolute;top:100%;left:0;right:0;text-align:center;font-size:10px;padding-top:5px}
+.xp-chart-legend {display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}
+.xp-chart-legend i {display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+
       :root {
         font-family:
           Inter,
@@ -4490,6 +4520,18 @@
           (x.type !== "Musculation" || exercises(x.exercises));
         function validate(key, v) {
           safeTree(v);
+          if (key === "rpg-life-habit-plan-v1" && (
+            !object(v) || !Object.entries(v).every(([id, plans]) =>
+              /^-?\d+$/.test(id) && Array.isArray(plans) && plans.every((plan, i) =>
+                object(plan) && validDate(plan.from) &&
+                (i === 0 || plans[i - 1].from < plan.from) &&
+                (plan.until === "" || (validDate(plan.until) && plan.until >= plan.from)) &&
+                Array.isArray(plan.days) && plan.days.length >= 1 && plan.days.length <= 7 &&
+                new Set(plan.days).size === plan.days.length &&
+                plan.days.every(day => Number.isInteger(day) && day >= 0 && day <= 6)
+              )
+            )
+          )) fail("Planning des habitudes invalide");
           if (
             key === "rpg-life-v1" &&
             !(
@@ -6963,7 +7005,7 @@
           ><section id="analytics" class="hidden"
             ><div class="page-heading"
               ><span class="eyebrow">JOURNAL DU CHASSEUR</span
-              ><h2>▥ STATISTIQUES DE PROGRESSION</h2
+              ><h2>STATISTIQUES DE PROGRESSION</h2
               ><p>Consulte ta régularité sur 7, 30 et 90 jours.</p></div
             ><div class="periods" id="periods"
               ><button data-period="7">7 jours</button
@@ -6982,7 +7024,7 @@
               ><button class="smallbtn" id="exportCsv"
                 >Exporter CSV</button
               ></div
-            ><div class="panel historywrap"
+            ><div class="history-date-filter"><label>Journée <input type="date" id="historyDate"></label><button type="button" id="historyAll">Toutes les dates</button></div><div class="panel historywrap"
               ><table class="history"
                 ><thead
                   ><tr
@@ -7012,7 +7054,7 @@
                 jour, sans objectif obligatoire. Les malus sont comptabilisés
                 séparément. Aucun bonus de streak.</p
               ></div
-            ></section
+            ><p class="muted">RPG Life · Version 7.10</p></section
           ></main
         ><div class="footer"
           >RPG LIFE · Voie du Monarque &amp; Voie du Shinobi</div
@@ -7825,7 +7867,7 @@
         }
         const nr = ranks.find((r) => r.level > pg.l[0]);
         document.getElementById("heroNext").textContent = nr
-          ? "Prochain rang : " + nr.name + " · niveau " + nr.level
+          ? "Prochaine étape · " + nr.name + " au niveau " + nr.level
           : "Tous les rangs débloqués";
         document.getElementById("rankList").innerHTML = ranks
           .map(
@@ -7923,7 +7965,7 @@
                     count +
                     "/" +
                     max +
-                    (count >= max ? " · ✓ VALIDÉE" : "") +
+                    (count >= max ? " · ✓ VALIDÉE" : q.xp > 0 ? " · " + habitState(q.id, activeQuestDate()) : "") +
                     '</div></div><span class="xp ' +
                     (q.xp < 0 ? "negative" : "") +
                     '">' +
@@ -8017,7 +8059,8 @@
         document.getElementById("historyRows").innerHTML =
           entries
             .slice()
-            .sort((a, b) => b.ts - a.ts)
+            .filter(e => !document.getElementById("historyDate").value || e.date === document.getElementById("historyDate").value)
+            .sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts)
             .map(
               (e) =>
                 "<tr><td>" +
@@ -8041,6 +8084,11 @@
             )
             .join("") || '<tr><td colspan="5">Aucune validation.</td></tr>';
       }
+      document.getElementById("historyDate").addEventListener("change", () => render());
+      document.getElementById("historyAll").addEventListener("click", () => {
+        document.getElementById("historyDate").value = "";
+        render();
+      });
       function ranksForAvatar() {
         const out = [];
         for (const l of DATA.levels.global) {
@@ -8413,6 +8461,18 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
         queueToast("◈", "DONJON TERMINÉ", q.reward + " · " + q.name);
       }
       let analyticsPeriod = 30;
+      function interfaceIcon(name) {
+        const paths = {
+          guild: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a8 8 0 0 1 16 0v2",
+          daily: "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2",
+          calendar: "M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h3m2 0h3m-8 3h3",
+          today: "M4 5h16v16H4zM4 10h16M8 3v4m8-4v4m-6 9 2 2 4-4",
+          progress: "M4 20V12m6 8V8m6 12V4m5 16H2",
+          review: "M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6",
+          village: "M3 9h18L12 3 3 9Zm2 0v12m14-12v12M3 21h18M9 21v-7h6v7",
+        };
+        return '<svg class="interface-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
+      }
       function renderAnalytics() {
         const root = document.getElementById("analyticsRoot");
         if (!root) return;
@@ -8443,15 +8503,9 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
           checks = rows.reduce(
             (a, r) => a + r.es.filter((e) => e.xp > 0).length,
             0,
-          ),
-          available =
-            dates.length *
-            DATA.quests
-              .filter((q) => q.active !== false && q.xp > 0)
-              .reduce((a, q) => a + (q.limit || 1), 0);
+          );
+        const target = habitTarget(dates);
         const mean = Math.round((positive + negative) / analyticsPeriod);
-        const weeks = rows.map((r) => ({ date: r.date, xp: total(r.es) }));
-        const max = Math.max(250, ...weeks.map((x) => Math.max(0, x.xp)));
         const modules = mods.map((m) => ({
           m,
           xp: total(rows.flatMap((r) => r.es).filter((e) => e.module === m)),
@@ -8465,7 +8519,84 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
           Sport: "#4bbaff",
           Discipline: "#bd82ff",
         };
-        root.innerHTML = `<div class="metric-grid"><div class="metric"><small>XP nettes</small><strong>${fmt(positive + negative)}</strong><span>${analyticsPeriod} jours calendaires</span></div><div class="metric"><small>Moyenne / jour</small><strong>${fmt(mean)}</strong><span>Jours inactifs inclus</span></div><div class="metric"><small>Jours actifs</small><strong>${active} / ${analyticsPeriod}</strong><span>${Math.round((active / analyticsPeriod) * 100)} % de la période</span></div><div class="metric"><small>Quêtes positives</small><strong>${checks}</strong><span>${available ? Math.round((checks / available) * 100) : 0} % des validations théoriques</span></div></div><div class="analytics-grid"><div class="panel chartpanel"><h3>◷ XP nettes par jour</h3><p>Une barre par journée, malus inclus. Les jours à zéro restent visibles.</p><div class="sparkbars">${weeks.map((r) => `<div class="sparkcol" title="${r.date} : ${fmt(r.xp)} XP"><div class="spark ${r.xp < 0 ? "minus" : ""}" style="height:${Math.max(2, Math.min(100, (Math.abs(r.xp) / max) * 100))}%"></div></div>`).join("")}</div><div class="chart-axis"><span>${dates[0].slice(5)}</span><span>Aujourd’hui</span></div></div><div class="panel chartpanel"><h3>✦ Progression par module</h3><p>XP nettes et validations sur la période.</p>${modules.map((x) => `<div class="mod-stat"><div><b>${esc(x.m)}</b><span>${fmt(x.xp)} XP · ${x.count} validations</span></div><div class="bar"><div class="fill" style="background:${colors[x.m]};width:${Math.max(0, Math.min(100, (x.xp / (analyticsPeriod * 250)) * 100))}%"></div></div></div>`).join("")}</div></div><div class="panel chartpanel"><h3>⚖ Répartition des gains et des malus</h3><div class="balance-row"><div><span>XP positives</span><strong class="good">+${fmt(positive)}</strong></div><div><span>XP négatives</span><strong class="bad">${fmt(negative)}</strong></div><div><span>Impact des malus</span><strong>${positive ? Math.round((Math.abs(negative) / positive) * 100) : 0} %</strong></div></div><p class="muted">Le taux de validation est calculé sur toutes les occurrences possibles des quêtes positives, y compris les repas répétables ; ce n’est pas un score de qualité de vie.</p></div>${habitAnalytics(dates)}`;
+        root.innerHTML = `${dailyXpChart(rows)}<div class="metric-grid"><div class="metric"><small>XP nettes</small><strong>${fmt(positive + negative)}</strong><span>${analyticsPeriod} jours calendaires</span></div><div class="metric"><small>Moyenne / jour</small><strong>${fmt(mean)}</strong><span>Jours inactifs inclus</span></div><div class="metric"><small>Jours actifs</small><strong>${active} / ${analyticsPeriod}</strong><span>${Math.round((active / analyticsPeriod) * 100)} % de la période</span></div><div class="metric"><small>Quêtes positives</small><strong>${checks}</strong><span>${target.planned ? Math.round(100 * target.done / target.planned) + " % du planning · " + target.done + "/" + target.planned : "Aucun objectif prévu"}</span></div></div><div class="analytics-grid analytics-module-grid"><div class="panel chartpanel"><h3>✦ Progression par module</h3><p>XP nettes et validations sur la période.</p>${modules.map((x) => `<div class="mod-stat"><div><b>${esc(x.m)}</b><span>${fmt(x.xp)} XP · ${x.count} validations</span></div><div class="bar"><div class="fill" style="background:${colors[x.m]};width:${Math.max(0, Math.min(100, (x.xp / (analyticsPeriod * 250)) * 100))}%"></div></div></div>`).join("")}</div></div><details class="panel chartpanel xp-balance"><summary>⚖ Répartition des gains et des malus sur la période</summary><div class="balance-row"><div><span>XP positives</span><strong class="good">+${fmt(positive)}</strong></div><div><span>XP négatives</span><strong class="bad">${fmt(negative)}</strong></div><div><span>Impact des malus</span><strong>${positive ? Math.round((Math.abs(negative) / positive) * 100) : 0} %</strong></div></div></details>${habitAnalytics(dates)}`;
+        bindDailyXpChart(root, rows);
+      }
+
+      let selectedXpDate = null;
+      const xpBands = [
+        { limit: 0, label: "Négatif", color: "#ff758a" },
+        { limit: 1, label: "0 XP", color: "#8c9cb4" },
+        { limit: 250, label: "1–249 XP", color: "#f4b95d" },
+        { limit: 500, label: "250–499 XP", color: "#62c8ff" },
+        { limit: 750, label: "500–749 XP", color: "#55e3ad" },
+        { limit: Infinity, label: "750 XP et +", color: "#c6a1ff" },
+      ];
+      const xpDayLabel = (date) => new Date(date + "T12:00:00")
+        .toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const signedXp = (value) => (value > 0 ? "+" : "") + fmt(value) + " XP";
+
+      function dailyXpChart(rows) {
+        const days = rows.map(({ date, es }) => ({
+          date,
+          net: total(es),
+        }));
+        const latest = days.at(-1);
+        const chosen = days.find(day => day.date === selectedXpDate) || latest;
+        const high = Math.max(250, ...days.map(day => day.net));
+        const low = Math.max(0, ...days.map(day => -day.net));
+        const scale = high + low;
+        const zero = 100 * low / scale;
+        return `<div class="panel chartpanel xp-chart">
+          <h3>◷ XP nettes par jour</h3><p>Quêtes quotidiennes uniquement.</p>
+          <p>Touche une barre ou choisis une date. Fais défiler le graphique pour remonter dans le temps.</p>
+          <div class="xp-day-nav">
+            <button type="button" data-xp-step="-1" aria-label="Jour précédent">‹</button>
+            <label>Journée <select data-xp-date>${days.map(day => `<option value="${day.date}" ${day === chosen ? "selected" : ""}>${xpDayLabel(day.date)}</option>`).join("")}</select></label>
+            <button type="button" data-xp-step="1" aria-label="Jour suivant">›</button>
+          </div>
+          <div class="xp-day-detail" aria-live="polite"></div>
+          <div class="xp-chart-scroll">
+            <div class="xp-chart-days" style="--zero:${zero}%;--days:${days.length}">
+            ${days.map(day => {
+              const band = xpBands.find(band => day.net < band.limit);
+              return `<button type="button" class="xp-chart-day" data-xp-day="${day.date}"
+                aria-label="${xpDayLabel(day.date)}, ${signedXp(day.net)}"
+                style="--xp-color:${band.color};--base:${100 * (low + Math.min(0, day.net)) / scale}%;--height:${100 * Math.abs(day.net) / scale}%">
+                <span class="xp-chart-bar"></span><span class="xp-chart-date">${day.date.slice(8)}/${day.date.slice(5,7)}</span>
+              </button>`;
+            }).join("")}
+            </div>
+          </div>
+          <div class="xp-chart-legend">${xpBands.map(band => `<span><i style="background:${band.color}"></i>${band.label}</span>`).join("")}</div>
+        </div>`;
+      }
+
+      function bindDailyXpChart(root, rows) {
+        const chart = root.querySelector(".xp-chart");
+        const select = chart.querySelector("[data-xp-date]");
+        const scroll = chart.querySelector(".xp-chart-scroll");
+        const buttons = [...chart.querySelectorAll("[data-xp-day]")];
+        const steps = [...chart.querySelectorAll("[data-xp-step]")];
+        function show(index) {
+          const { date, es } = rows[index];
+          selectedXpDate = select.value = date;
+          const gains = total(es.filter(e => e.xp > 0));
+          const losses = total(es.filter(e => e.xp < 0));
+          chart.querySelector(".xp-day-detail").innerHTML =
+            `<strong>${date === today() ? "Aujourd’hui · " : ""}${signedXp(gains + losses)} nettes</strong>
+             <span>Gains ${signedXp(gains)} · Malus ${signedXp(losses)}</span>`;
+          buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+          steps[0].disabled = index === 0;
+          steps[1].disabled = index === rows.length - 1;
+          const bar = buttons[index];
+          scroll.scrollLeft += bar.getBoundingClientRect().left - scroll.getBoundingClientRect().left
+            - (scroll.clientWidth - bar.offsetWidth) / 2;
+        }
+        select.onchange = () => show(select.selectedIndex);
+        steps.forEach(button => button.onclick = () => show(select.selectedIndex + Number(button.dataset.xpStep)));
+        buttons.forEach((button, i) => button.onclick = () => show(i));
+        show(select.selectedIndex);
       }
 
       function updateQuestCalendar() {
@@ -8584,30 +8715,87 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
           renderMonth();
           return;
         }
-        const freq = e.target.closest("[data-frequency-id]");
-        if (freq) {
-          frequencies[freq.dataset.frequencyId] = Number(freq.value);
-          appStorage.setItem(frequencyKey, JSON.stringify(frequencies));
-          renderAnalytics();
+      });
+      const habitPlanKey = "rpg-life-habit-plan-v1";
+      const dayNames = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+      const everyDay = [1, 2, 3, 4, 5, 6, 0];
+      let habitPlans = {};
+      try { habitPlans = JSON.parse(appStorage.getItem(habitPlanKey) || "{}"); } catch {}
+
+      function habitPlanAt(id, date) {
+        return (habitPlans[id] || []).findLast(plan => plan.from <= date);
+      }
+
+      function habitState(id, date) {
+        const plan = habitPlanAt(id, date);
+        if (!plan) return (frequencies[id] ?? 7) === 7 ? "Prévue" : "À planifier";
+        if (plan.until && date <= plan.until) return "Reportée";
+        return plan.days.includes(new Date(date + "T12:00:00").getDay()) ? "Prévue" : "Non prévue";
+      }
+
+      function habitTarget(dates, quests = DATA.quests.filter(q => q.xp > 0 && q.active !== false)) {
+        const counts = new Map();
+        for (const entry of entries) {
+          if (entry.weeklyBonus || entry.xp <= 0) continue;
+          const key = entry.id + ":" + entry.date;
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+        let done = 0, planned = 0;
+        for (const quest of quests) {
+          for (const date of dates) {
+            if (habitState(quest.id, date) !== "Prévue") continue;
+            const limit = quest.limit || 1;
+            planned += limit;
+            done += Math.min(limit, counts.get(quest.id + ":" + date) || 0);
+          }
+        }
+        return { done, planned };
+      }
+
+      function habitAnalytics(dates) {
+        const quests = DATA.quests.filter(q => q.xp > 0 && q.active !== false);
+        return `<div class="panel habits-panel"><h3>Planifier mes habitudes</h3>
+          <p>Choisis les jours prévus et, si besoin, le dernier jour de pause. Les changements prennent effet aujourd’hui. Tu peux toujours valider une quête hors planning.</p>
+          ${quests.map(q => {
+            const plan = habitPlanAt(q.id, today());
+            const days = plan?.days || ((frequencies[q.id] ?? 7) === 7 ? everyDay : []);
+            const target = habitTarget(dates, [q]);
+            const score = target.planned ? `${target.done}/${target.planned} prévues` : "Aucune validation prévue";
+            return `<details class="habit-plan"><summary>${esc(q.name)} · ${score}</summary>
+              <form data-habit-plan="${esc(q.id)}"><fieldset><legend>Jours prévus</legend><div class="habit-days">${everyDay.map((day, i) => `<label><input type="checkbox" name="day" value="${day}" ${days.includes(day) ? "checked" : ""}> ${dayNames[i]}</label>`).join("")}</div></fieldset>
+              <label>Pause jusqu’au (inclus)<input type="date" name="until" min="${today()}" value="${plan?.until >= today() ? plan.until : ""}"></label>
+              <button type="submit">Enregistrer le planning</button><p role="status"></p></form></details>`;
+          }).join("")}</div>`;
+      }
+
+      document.addEventListener("submit", event => {
+        const form = event.target.closest("[data-habit-plan]");
+        if (!form) return;
+        event.preventDefault();
+        const data = new FormData(form);
+        const id = form.dataset.habitPlan;
+        const days = data.getAll("day").map(Number);
+        const status = form.querySelector("[role=status]");
+        if (!days.length) { status.textContent = "Choisis au moins un jour."; return; }
+        const from = today();
+        const record = { from, days, until: String(data.get("until") || "") };
+        const next = { ...habitPlans, [id]: [...(habitPlans[id] || []).filter(plan => plan.from < from), record] };
+        try {
+          appStorage.validate(habitPlanKey, next);
+          appStorage.commit({ [habitPlanKey]: JSON.stringify(next) });
+          habitPlans = next;
+        } catch {
+          status.textContent = "Enregistrement impossible. Réessaie.";
+          return;
+        }
+        render();
+        const saved = document.querySelector(`[data-habit-plan="${id}"]`);
+        if (saved) {
+          saved.closest("details").open = true;
+          saved.querySelector("[role=status]").textContent = "Planning enregistré.";
+          saved.querySelector("button").focus({ preventScroll: true });
         }
       });
-      function habitAnalytics(dates) {
-        const positives = DATA.quests.filter((q) => q.xp > 0);
-        const dayCount = dates.length;
-        const rows = positives.map((q) => {
-          const actual = entries.filter(
-            (e) => dates.includes(e.date) && e.id === q.id,
-          ).length;
-          const weekly = frequencies[q.id] ?? 7;
-          const scheduled = Math.max(
-            1,
-            Math.round(((dayCount * weekly) / 7) * (q.limit || 1)),
-          );
-          const rate = Math.min(100, Math.round((100 * actual) / scheduled));
-          return { q, actual, scheduled, rate, weekly };
-        });
-        return `<div class="panel habits-panel"><div class="page-heading"><span class="eyebrow">SUIVI PAR HABITUDE</span><h2>Régularité des quêtes</h2><p>Définis la fréquence hebdomadaire de chaque habitude. Ce réglage modifie uniquement les statistiques, jamais les XP ni les quêtes.</p></div><div class="habit-table">${rows.map((x) => `<div class="habit-row accent-${{ Santé: "sante", Nutrition: "nutrition", Sport: "sport", Discipline: "discipline" }[x.q.module]}"><div class="habit-info"><b>${esc(x.q.name)}</b><small>${esc(x.q.module)} · ${x.actual}/${x.scheduled} validations attendues</small></div><div class="habit-meter"><div class="bar"><div class="fill" style="width:${x.rate}%"></div></div><strong>${x.rate}%</strong></div></div>`).join("")}</div><div class="frequency-panel"><h3>⚙ Objectifs de fréquence</h3><p class="muted">Nombre de jours prévus par semaine ; 7 = quotidien, 3 = trois fois par semaine. Pour les quêtes répétables, la limite de validations par jour reste appliquée.</p><div class="frequency-grid">${rows.map((x) => `<label class="frequency-item"><span><b>${esc(x.q.name)}</b><small>${esc(x.q.module)}</small></span><select data-frequency-id="${esc(x.q.id)}" aria-label="Fréquence de ${esc(x.q.name)}">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<option value="${n}" ${x.weekly === n ? "selected" : ""}>${n} j/sem</option>`).join("")}</select></label>`).join("")}</div></div></div>`;
-      }
       const priorRenderV43 = render;
       render = function () {
         priorRenderV43();
@@ -9100,6 +9288,68 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
         },
       ];
 
+      function exerciseProgress() {
+        const exercises = new Map();
+        for (const session of sport.sessions) {
+          for (const exercise of session.exercises || []) {
+            if (sportExerciseKind(exercise) === "cardio") continue;
+            const key = sportNormalizeName(exercise.name);
+            const item = exercises.get(key) || { name: exercise.name, sets: [] };
+            for (const set of exercise.sets || []) {
+              if (set.done && Number(set.reps) > 0) {
+                item.sets.push({ date: session.date, id: session.id, kg: Number(set.kg) || 0, reps: Number(set.reps) });
+              }
+            }
+            if (item.sets.length) exercises.set(key, item);
+          }
+        }
+        if (!exercises.size) return "";
+        const options = [...exercises.keys()].map(key => `<option value="${sportEsc(key)}">${sportEsc(exercises.get(key).name)}</option>`).join("");
+        return `<details class="exercise-trend" data-exercise-trend><summary>Courbe de progression</summary>
+          <label>Exercice <select data-trend-exercise>${options}</select></label>
+          <label>Charge <select data-trend-load></select></label>
+          <div data-trend-output></div></details>`;
+      }
+
+      function updateExerciseTrend(panel, resetLoad) {
+        const key = panel.querySelector("[data-trend-exercise]").value;
+        const load = panel.querySelector("[data-trend-load]");
+        const sets = sport.sessions.flatMap(session => (session.exercises || [])
+          .filter(ex => sportNormalizeName(ex.name) === key && sportExerciseKind(ex) !== "cardio")
+          .flatMap(ex => (ex.sets || []).filter(set => set.done && Number(set.reps) > 0)
+            .map(set => ({ id: session.id, date: session.date, kg: Number(set.kg) || 0, reps: Number(set.reps) }))));
+        if (resetLoad || !load.options.length) {
+          const weights = [...new Set(sets.map(set => set.kg))].sort((a, b) => b - a);
+          load.innerHTML = weights.map(kg => `<option value="${kg}">${kg} kg</option>`).join("");
+        }
+        const best = new Map();
+        for (const set of sets.filter(set => set.kg === Number(load.value))) {
+          if (set.reps > (best.get(set.id)?.reps || 0)) best.set(set.id, set);
+        }
+        const points = [...best.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-12);
+        if (!points.length) return;
+        const max = Math.max(...points.map(point => point.reps));
+        const coords = points.map((point, index) => [
+          points.length === 1 ? 240 : 28 + 424 * index / (points.length - 1),
+          112 - 90 * point.reps / max,
+        ]);
+        panel.querySelector("[data-trend-output]").innerHTML = `<p>Meilleure série par séance à ${load.value} kg · ${points.length} séance(s)</p>
+          <svg viewBox="0 0 480 130" role="img" aria-label="Évolution des répétitions par séance">
+            <path d="M28 112H452" stroke="#567767"/>
+            <polyline points="${coords.map(pair => pair.join(",")).join(" ")}" fill="none" stroke="#60dfae" stroke-width="3"/>
+            ${coords.map(([x,y], i) => `<circle cx="${x}" cy="${y}" r="4" fill="#9affd1"/><text x="${x}" y="${y-8}" text-anchor="middle" fill="currentColor" font-size="12">${points[i].reps}</text>`).join("")}
+          </svg>
+          <details><summary>Dates et répétitions</summary><ul>${points.map(point => `<li>${sportEsc(point.date)} · ${point.reps} répétitions</li>`).join("")}</ul></details>`;
+      }
+
+      document.addEventListener("toggle", event => {
+        const panel = event.target;
+        if (panel.matches?.("[data-exercise-trend]") && panel.open) updateExerciseTrend(panel, false);
+      }, true);
+      document.addEventListener("change", event => {
+        const panel = event.target.closest("[data-exercise-trend]");
+        if (panel) updateExerciseTrend(panel, event.target.matches("[data-trend-exercise]"));
+      });
       function sportRender() {
         if (["gear", "history"].includes(sportPage)) sportPage = "progress";
         const root = document.getElementById("trainingRoot");
@@ -9196,6 +9446,7 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
               .join("") ||
               '<p class="sport-muted">Les records apparaîtront avec tes séries enregistrées.</p>') +
             "</div>";
+          html += exerciseProgress();
           html += sportCalendar();
           html += `<h2 class="sport-title">📈 Historique & corrections</h2><div class="sport-actions"><button class="primary" data-sport="backdate">+ Ajouter une séance ${sportHistoryDay ? "le " + sportHistoryDay : "à une date passée"}</button></div><div class="sport-actions"><button data-sport="allHistory">Toutes les dates</button>${sportHistoryDay ? `<strong>Jour sélectionné : ${sportHistoryDay}</strong>` : ""}</div><div class="sport-card sport-list">${
             sport.sessions
@@ -11574,7 +11825,7 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
           el.innerHTML = items
             .map(
               ([id, label]) =>
-                `<button type="button" data-v69-route="${id}" ${id === route ? 'aria-current="page"' : ""}>${label}</button>`,
+                `<button type="button" data-v69-route="${id}" ${id === route ? 'aria-current="page"' : ""}>${["analytics","history","weeklyReview"].includes(id) ? interfaceIcon({analytics:"progress",history:"calendar",weeklyReview:"review"}[id]) : ""}${label}</button>`,
             )
             .join("");
           return el;
@@ -11591,9 +11842,9 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
                       ["titles", "♛ Titres"],
                     ]
                   : [
-                      ["analytics", "📊 Statistiques"],
-                      ["history", "📅 Historique"],
-                      ["weeklyReview", "📋 Bilan hebdomadaire"],
+                      ["analytics", "Statistiques"],
+                      ["history", "Historique"],
+                      ["weeklyReview", "Bilan hebdomadaire"],
                     ],
               ),
             );
@@ -11836,6 +12087,10 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
         dateBar.className = "easy-date-bar";
         dateBar.setAttribute("aria-label", "Date des quêtes");
         dateBar.append(controls);
+        const todayButton = controls.querySelector("#dayToday");
+        todayButton.innerHTML = interfaceIcon("today");
+        todayButton.setAttribute("aria-label", "Revenir à aujourd’hui");
+        todayButton.title = "Aujourd’hui";
         quests.insertBefore(dateBar, quests.children[1]);
         dateBar.after(modules);
         const calFold = fold(
@@ -15204,7 +15459,7 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
           missionTabs(root, clan);
           if (sportPage !== "village") return;
           const hero=root.querySelector(".training-hero");
-          if(hero){hero.classList.add("village-compact");hero.innerHTML='<h2>🏯 Village de Konoha</h2>';}
+          if(hero){hero.classList.add("village-compact");hero.innerHTML='<h2>'+interfaceIcon("village")+' Village de Konoha</h2>';}
           const name = window.rpgLifeAdventure?.getState().name || "Shinobi";
           const profile = document.createElement("section");
           profile.dataset.konohaProfile = "";
@@ -15465,7 +15720,7 @@ const body=modal.querySelector('#guildBody'),rulesBox=modal.querySelector('#guil
 let focusBefore=null;function open(){focusBefore=document.activeElement;activeTab='friends';modal.hidden=false;document.body.classList.add('guild-open');render();modal.querySelector('[data-guild-close]').focus();if(service&&uid)reload();else connect();}function close(){modal.hidden=true;document.body.classList.remove('guild-open');focusBefore?.isConnected&&focusBefore.focus();}
 function attachButtons(){const trigger=document.querySelector('.topbar .mobile-universe-trigger');if(!trigger)return;let button=document.querySelector('.topbar > .guild-entry');if(!button){button=document.createElement('button');button.type='button';button.className='guild-entry';button.dataset.guildOpen='';trigger.after(button);}badges();}
 const oldSportRender=sportRender;sportRender=function(...args){const r=oldSportRender(...args);attachButtons();return r;};
-function badges(){const n=incoming.filter(x=>x.status==='pending').length;document.querySelectorAll('.guild-entry').forEach(b=>{b.innerHTML='<span aria-hidden="true">🤝</span> Ma Guilde'+(n?'<span class="guild-entry-badge">'+n+'</span>':'');b.setAttribute('aria-label','Ma Guilde'+(n?', '+n+' invitation'+(n>1?'s':'')+' en attente':''));});const tab=modal.querySelector('#guildFriendsTab');if(tab)tab.textContent='Mes amis'+(n?' · '+n:'');}
+function badges(){const n=incoming.filter(x=>x.status==='pending').length;document.querySelectorAll('.guild-entry').forEach(b=>{b.innerHTML=interfaceIcon("guild")+' Ma Guilde'+(n?'<span class="guild-entry-badge">'+n+'</span>':'');b.setAttribute('aria-label','Ma Guilde'+(n?', '+n+' invitation'+(n>1?'s':'')+' en attente':''));});const tab=modal.querySelector('#guildFriendsTab');if(tab)tab.textContent='Mes amis'+(n?' · '+n:'');}
 function rels(){return [...outgoing,...incoming];}function friendIds(){return [...new Set(rels().filter(x=>x.status==='accepted').map(x=>x.from===uid?x.to:x.from))];}
 function error(e){if(e?.code==='permission-denied')notice='Accès Guilde refusé. Publie les nouvelles règles Firestore disponibles dans « Configuration Firebase » ci-dessous, puis réessaie.';else if(e?.code==='unavailable'||!navigator.onLine)notice='Hors connexion : la Guilde sera disponible au retour d’Internet. Ta progression reste intacte.';else notice=e?.guildMessage||'Opération impossible pour le moment. Réessaie dans quelques instants.';render();}
 function fail(message){throw {guildMessage:message};}function guard(t){if(t!==token||!uid)fail('Le compte a changé. Réouvre la Guilde.');}
@@ -15677,7 +15932,7 @@ window.rpgGuild={open,status:()=>({connected:!!uid,enabled:!!mine?.enabled,frien
   const isDone=id=>Array.isArray(entries)&&entries.some(e=>e.weeklyBonus===true&&e.week===selectedWeek&&e.task===id);
   const earnedFor=module=>entries.filter(e=>e.weeklyBonus===true&&e.week===selectedWeek&&e.module===module).reduce((n,e)=>n+Math.max(0,Number(e.xp)||0),0);
   const nav=document.createElement('div');nav.className='quest-subnav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Période des quêtes');
-  nav.innerHTML='<button type="button" role="tab" aria-selected="true" data-quest-period="daily" class="active">☀️ Quotidienne</button><button type="button" role="tab" aria-selected="false" data-quest-period="weekly">📅 Hebdomadaire</button>';
+  nav.innerHTML='<button type="button" role="tab" aria-selected="true" data-quest-period="daily" class="active">'+interfaceIcon("daily")+' Quotidienne</button><button type="button" role="tab" aria-selected="false" data-quest-period="weekly">'+interfaceIcon("calendar")+' Hebdomadaire</button>';
   titleRow.insertAdjacentElement('afterend',nav);
   const weekly=document.createElement('div');weekly.id='weeklyQuestPanel';weekly.hidden=true;nav.insertAdjacentElement('afterend',weekly);
   let editorOpen=false,lastWeeklySaveNotice='';
@@ -15891,7 +16146,13 @@ window.rpgGuild={open,status:()=>({connected:!!uid,enabled:!!mine?.enabled,frien
     return {start,end,current,daily,weekly,net:total(current),previousXP:total(previousEntries),delta:total(current)-total(previousEntries),before,after,gained:after[0]-before[0],days:new Set(daily.filter(e=>e.xp>0).map(e=>e.date)).size,validations:current.filter(e=>e.xp>0).length,sessions:sport.sessions.filter(s=>s.date>=start&&s.date<=end).length,domains,newTitles,best:best.days?best:null};
   }
   function kpis(r){return `<div class="review-kpis"><div class="review-kpi"><small>XP nettes</small><strong>${signed(r.net)}</strong><span>${signed(total(r.daily))} quotidiennes · ${signed(total(r.weekly))} hebdomadaires</span></div><div class="review-kpi"><small>Niveaux globaux</small><strong>${signed(r.gained)}</strong><span>Niveau ${r.before[0]} → ${r.after[0]}</span></div><div class="review-kpi"><small>Jours actifs</small><strong>${r.days}/7</strong><span>Avec une quête quotidienne positive</span></div><div class="review-kpi"><small>Quêtes positives validées</small><strong>${r.validations}</strong><span>${r.weekly.filter(e=>e.xp>0).length} hebdomadaires · ${r.sessions} séance(s) enregistrée(s)</span></div></div>`;}
-  function highlights(r){return `<div class="review-highlights">${r.before[2]!==r.after[2]?`<p>🏅 Rang en fin de semaine : <strong>${esc(r.after[2])}</strong></p>`:''}<p>${r.newTitles.length?`✦ <strong>${r.newTitles.length} nouveau(x) titre(s)</strong> atteint(s).`:'Tes habitudes construisent ta progression, même sans nouveau titre cette semaine.'}</p>${r.best?`<p>Domaine le plus régulier : <strong>${esc(names[r.best.module])}</strong> · ${r.best.days} jour(s) avec une quête positive.</p>`:'<p>Aucune quête quotidienne positive enregistrée sur cette période. Tu peux reprendre à ton rythme.</p>'}<p>${signed(r.delta)} XP par rapport à la semaine précédente.</p></div>`;}
+  function highlights(r){
+    const dates = Array.from({length:7}, (_,i) => addDays(r.start,i));
+    const currentPlan = habitTarget(dates);
+    const previousPlan = habitTarget(dates.map(date => addDays(date,-7)));
+    const planned = currentPlan.planned ? `${currentPlan.done}/${currentPlan.planned} validations prévues réalisées` : "Aucune validation prévue";
+    const previous = previousPlan.planned ? `${previousPlan.done}/${previousPlan.planned} la semaine précédente` : "aucun objectif prévu la semaine précédente";
+    return `<div class="review-highlights"><p><strong>${planned}</strong> · ${previous}.</p>${r.before[2]!==r.after[2]?`<p>🏅 Rang en fin de semaine : <strong>${esc(r.after[2])}</strong></p>`:''}<p>${r.newTitles.length?`✦ <strong>${r.newTitles.length} nouveau(x) titre(s)</strong> atteint(s).`:'Tes habitudes construisent ta progression, même sans nouveau titre cette semaine.'}</p>${r.best?`<p>Domaine le plus régulier : <strong>${esc(names[r.best.module])}</strong> · ${r.best.days} jour(s) avec une quête positive.</p>`:'<p>Aucune quête quotidienne positive enregistrée sur cette période. Tu peux reprendre à ton rythme.</p>'}<p>${signed(r.delta)} XP par rapport à la semaine précédente.</p></div>`;}
   function details(r){return `<div class="review-domains">${r.domains.map(d=>`<article class="review-domain accent-${slugs[d.module]}"><h3>${esc(names[d.module])}</h3><dl><dt>XP quotidiennes</dt><dd>${signed(d.daily)}</dd><dt>Bonus hebdomadaires</dt><dd>${signed(d.weekly)}</dd><dt>Total net</dt><dd>${signed(d.net)}</dd><dt>Niveaux</dt><dd>${d.from} → ${d.to}</dd><dt>Jours actifs</dt><dd>${d.days}/7</dd></dl></article>`).join('')}</div>${r.newTitles.length?`<details class="review-titles" ${r.newTitles.length<=4?'open':''}><summary>✦ Titres atteints cette semaine (${r.newTitles.length})</summary><ul>${r.newTitles.map(t=>`<li><strong>${esc(names[t.module])}</strong> · ${esc(t.title)} — niveau ${t.level}</li>`).join('')}</ul></details>`:''}`;}
   function renderPage(){
     if(selectedStart>lastComplete())selectedStart=lastComplete();
@@ -15941,7 +16202,42 @@ window.rpgGuild={open,status:()=>({connected:!!uid,enabled:!!mine?.enabled,frien
   renderPage();scheduleAuto();
 })();
 </script>
-</body
+<style id="compact-ui-v710">.interface-icon {width:1.1em;height:1.1em;flex:none;vertical-align:-.15em}
+#quests .quest-subnav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 10px;padding-bottom:0;border:0}
+#quests .quest-subnav button {display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 5px;font-size:clamp(12px,3.6vw,16px)}
+.easy-date-bar .calendar-controls {display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:6px;max-width:480px}
+.easy-date-bar .calendar-controls button,.easy-date-bar .calendar-controls input {width:100%;min-width:0;min-height:44px;margin:0}
+.easy-date-bar .calendar-controls button {padding:0}
+.easy-date-bar .calendar-controls input {box-sizing:border-box;font-size:16px}
+.easy-date-bar #dayToday {display:grid;place-items:center;font-size:20px}
+#analyticsRoot > .xp-chart {margin-bottom:12px}
+#analyticsRoot .analytics-module-grid {grid-template-columns:minmax(0,1fr)}
+#analytics .v69-subnav button .interface-icon,#history .v69-subnav button .interface-icon,#weeklyReview .v69-subnav button .interface-icon {margin-right:5px}
+@media(max-width:850px) {
+  #dashboard .hero {display:grid!important;grid-template-columns:86px minmax(0,1fr)!important;align-items:center;gap:12px!important;padding:13px!important;min-height:0!important}
+  #dashboard .hunter {grid-column:1!important;grid-row:1!important;width:100%;min-height:98px!important;max-height:98px!important;height:98px!important;margin:0!important}
+  #dashboard .hunter .avatar-art {width:86px!important;max-width:100%!important;height:94px!important}
+  #dashboard .hunter .avatar-art svg {height:100%!important}
+  #dashboard .hunter::before {width:74px!important;height:74px!important}
+  #dashboard .hunter::after {width:68px!important}
+  #dashboard .hero-data {grid-column:2!important;grid-row:1!important;min-width:0;padding:0!important;text-align:left!important}
+  #dashboard .big-level {font-size:44px!important;line-height:1!important;margin:3px 0!important}
+  #dashboard .rank {font-size:17px!important;margin:4px 0!important}
+  #dashboard #heroNext {font-size:11px;line-height:1.35;margin:5px 0 8px}
+  #dashboard .hero-motto {display:none}
+  #dashboard .hero-data .line {font-size:10px;gap:6px}
+  #dashboard .hero-side {grid-column:1/-1!important;grid-row:2!important;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px!important;margin:0!important}
+  #dashboard .hero-side .daily-num {font-size:23px!important;margin:0!important}
+  #dashboard .hero-side .daily-num span {font-size:14px!important}
+  #dashboard .hero-side .bar {grid-column:1/-1;margin:2px 0!important}
+  #dashboard .hero-side .line {display:none}
+  #dashboard #dailyQuest {grid-column:1/-1;margin:0!important;font-size:11px}
+  #quests .easy-date-bar {margin:8px 0 12px;padding:6px}
+  #analytics .page-heading {margin:10px 0}
+  #analytics .page-heading h2 {font-size:21px;margin:5px 0}
+  #analytics .page-heading p {margin:5px 0;font-size:13px}
+}
+</style></body
   ></html
 >
 
