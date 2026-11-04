@@ -5,7 +5,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     /><!-- Incrémenter la version visible dans le titre et les Paramètres à chaque livraison. --><meta name="theme-color" content="#02050e" /><title
-      >RPG LIFE v7.10 · Monarque &amp; Shinobi</title
+      >RPG LIFE v7.11 · Monarque &amp; Shinobi</title
     ><style>
 #history .panel:has(#miniLog),#history .panel:has(#stats) {display:none!important}
 .habit-plan,.exercise-trend,.history-date-filter {margin:12px 0;padding:12px;border:1px solid #405677;border-radius:10px}
@@ -6887,7 +6887,6 @@
                 ><div class="eyebrow">Niveau global</div
                 ><div class="big-level" id="heroLevel">0</div
                 ><div class="rank" id="heroRank">Chasseur de rang E</div
-                ><div class="sub" id="heroNext"></div
                 ><p class="hero-motto" id="heroMotto"
                   >Ton ascension commence ici.</p
                 ><div class="bar"><div class="fill" id="heroFill"></div></div
@@ -7054,7 +7053,7 @@
                 jour, sans objectif obligatoire. Les malus sont comptabilisés
                 séparément. Aucun bonus de streak.</p
               ></div
-            ><p class="muted">RPG Life · Version 7.10</p></section
+            ><p class="muted">RPG Life · Version 7.11</p></section
           ></main
         ><div class="footer"
           >RPG LIFE · Voie du Monarque &amp; Voie du Shinobi</div
@@ -7865,10 +7864,6 @@
           if (l[2] && !ranks.some((r) => r.name === l[2]))
             ranks.push({ name: l[2], level: l[0] });
         }
-        const nr = ranks.find((r) => r.level > pg.l[0]);
-        document.getElementById("heroNext").textContent = nr
-          ? "Prochaine étape · " + nr.name + " au niveau " + nr.level
-          : "Tous les rangs débloqués";
         document.getElementById("rankList").innerHTML = ranks
           .map(
             (r) =>
@@ -7955,13 +7950,12 @@
                         ? "Défi personnel"
                         : q.xp === 0
                           ? "Jeton social"
-                          : "Quête de la voie";
+                          : "";
                   return (
                     '<div class="quest ' + (count >= max ? "quest-completed" : "") + '"><div class="questinfo"><div class="questname">' +
                     esc(q.name) +
                     '</div><div class="questmeta">' +
-                    type +
-                    " · " +
+                    (type ? type + " · " : "") +
                     count +
                     "/" +
                     max +
@@ -8549,7 +8543,6 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
         const zero = 100 * low / scale;
         return `<div class="panel chartpanel xp-chart">
           <h3>◷ XP nettes par jour</h3><p>Quêtes quotidiennes uniquement.</p>
-          <p>Touche une barre ou choisis une date. Fais défiler le graphique pour remonter dans le temps.</p>
           <div class="xp-day-nav">
             <button type="button" data-xp-step="-1" aria-label="Jour précédent">‹</button>
             <label>Journée <select data-xp-date>${days.map(day => `<option value="${day.date}" ${day === chosen ? "selected" : ""}>${xpDayLabel(day.date)}</option>`).join("")}</select></label>
@@ -12206,9 +12199,7 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
             "</span>" +
             '<span class="universe-copy"><strong>' +
             (shinobi ? "VOIE DU MONARQUE" : "VOIE DU SHINOBI") +
-            "</strong><small>" +
-            (shinobi ? "Accueil →" : "Village de Konoha →") +
-            '</small></span><span class="universe-arrow" aria-hidden="true">' +
+            '</strong></span><span class="universe-arrow" aria-hidden="true">' +
             (shinobi ? "↩" : "→") +
             "</span>";
           trigger.setAttribute(
@@ -16223,7 +16214,6 @@ window.rpgGuild={open,status:()=>({connected:!!uid,enabled:!!mine?.enabled,frien
   #dashboard .hero-data {grid-column:2!important;grid-row:1!important;min-width:0;padding:0!important;text-align:left!important}
   #dashboard .big-level {font-size:44px!important;line-height:1!important;margin:3px 0!important}
   #dashboard .rank {font-size:17px!important;margin:4px 0!important}
-  #dashboard #heroNext {font-size:11px;line-height:1.35;margin:5px 0 8px}
   #dashboard .hero-motto {display:none}
   #dashboard .hero-data .line {font-size:10px;gap:6px}
   #dashboard .hero-side {grid-column:1/-1!important;grid-row:2!important;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px!important;margin:0!important}
@@ -16236,6 +16226,22 @@ window.rpgGuild={open,status:()=>({connected:!!uid,enabled:!!mine?.enabled,frien
   #analytics .page-heading {margin:10px 0}
   #analytics .page-heading h2 {font-size:21px;margin:5px 0}
   #analytics .page-heading p {margin:5px 0;font-size:13px}
+}
+
+#dashboard .hero-data > .eyebrow,#dashboard #heroLevel {text-align:center}
+@media(max-width:850px) {
+  #dashboard .hero {grid-template-columns:70px minmax(0,1fr) 70px!important;grid-template-rows:auto auto auto auto auto;gap:4px 8px!important}
+  #dashboard .hero-data {display:contents}
+  #dashboard .hunter {grid-column:1!important;grid-row:1 / 3!important;min-height:62px!important;max-height:62px!important;height:62px}
+  #dashboard .hunter .avatar-art {width:58px!important;height:62px!important}
+  #dashboard .hunter::before {width:50px!important;height:50px!important}
+  #dashboard .hunter::after {width:44px!important}
+  #dashboard .hero-data > .eyebrow {grid-column:2;grid-row:1}
+  #dashboard #heroLevel {grid-column:2;grid-row:2}
+  #dashboard #heroRank {grid-column:1/-1;grid-row:3;text-align:center}
+  #dashboard .hero-data > .bar {grid-column:1/-1;grid-row:4;width:100%}
+  #dashboard .hero-data > .line {grid-column:1/-1;grid-row:5}
+  #dashboard .hero-side {grid-row:6!important;margin-top:5px!important}
 }
 </style></body
   ></html
