@@ -5,8 +5,9 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     /><!-- Incrémenter la version visible dans le titre et les Paramètres à chaque livraison. --><meta name="theme-color" content="#02050e" /><title
-      >RPG LIFE Basic v7.12 · Monarque &amp; Shinobi</title
-    ><style>
+      >RPG LIFE Basic v7.13 · Monarque &amp; Shinobi</title
+    ><style>.basic-setup{margin:8px 0;padding:10px 12px}.basic-setup summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.basic-setup p{font-size:13px;line-height:1.6}.basic-setup button{min-height:44px}
+
 #history .panel:has(#miniLog),#history .panel:has(#stats) {display:none!important}
 .habit-plan,.exercise-trend,.history-date-filter {margin:12px 0;padding:12px;border:1px solid #405677;border-radius:10px}
 .habit-plan summary,.exercise-trend summary,.xp-balance summary {cursor:pointer;padding:8px 0;font-weight:700}
@@ -7053,7 +7054,7 @@
                 jour, sans objectif obligatoire. Les malus sont comptabilisés
                 séparément. Aucun bonus de streak.</p
               ></div
-            ><p class="muted">RPG Life Basic · Version 7.12</p></section
+            ><p class="muted">RPG Life Basic · Version 7.13</p></section
           ></main
         ><div class="footer"
           >RPG LIFE · Voie du Monarque &amp; Voie du Shinobi</div
@@ -15764,6 +15765,45 @@ window.rpgGuild={open,status:()=>({connected:!!uid,enabled:!!mine?.enabled,frien
   const nav=document.createElement('div');nav.className='quest-subnav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Période des quêtes');
   nav.innerHTML='<button type="button" role="tab" aria-selected="true" data-quest-period="daily" class="active">'+interfaceIcon("daily")+' Quotidienne</button><button type="button" role="tab" aria-selected="false" data-quest-period="weekly">'+interfaceIcon("calendar")+' Hebdomadaire</button>';
   titleRow.insertAdjacentElement('afterend',nav);
+  const basicSetup = document.createElement('details');
+  basicSetup.className = 'panel basic-setup';
+  basicSetup.innerHTML = `<summary>Appliquer les quêtes Basic</summary>
+    <p>Remplacer les listes quotidiennes et hebdomadaires à partir de cette semaine. L’historique et les XP déjà gagnés sont conservés.</p>
+    ${modules.map(module => `<h4>${esc(module.label)}</h4><p>${QUEST_DEFAULTS.filter(quest => quest.module === module.name).map(quest => `${esc(quest.name)} (${quest.xp > 0 ? '+' : ''}${quest.xp} XP)`).join(' · ')}</p><p>Hebdomadaire · ${module.tasks.map(name => esc(name) + ' (+250 XP)').join(' · ')}</p>`).join('')}
+    <button type="button" class="action" data-apply-basic>Appliquer ces quêtes</button>
+    <p role="status" data-basic-status></p>`;
+  nav.before(basicSetup);
+  basicSetup.querySelector('[data-apply-basic]').addEventListener('click', () => {
+    const status = basicSetup.querySelector('[data-basic-status]');
+    const expected = {
+      [QUEST_CONFIG_KEY]: localStorage.getItem(QUEST_CONFIG_KEY),
+      [CONFIG_KEY]: localStorage.getItem(CONFIG_KEY),
+      [PLAN_KEY]: plansRaw,
+    };
+    if (!confirm('Appliquer les 16 quêtes journalières Basic et les 8 quêtes hebdomadaires ? Cela remplace tes listes personnalisées et les plannings hebdomadaires à partir de cette semaine. Ton historique et tes XP seront conservés.')) return;
+    const week = questEngine.weekKey();
+    const basicWeekly = defaults().map(module => ({...module, tasks: module.tasks.map((task, index) => ({...task, id: 'basic-v713-' + module.name + '-' + index}))}));
+    const nextPlans = questEngine.clone(plans);
+    // Prior explicit weeks and the old base configuration keep their original definitions.
+    nextPlans.weeks = Object.fromEntries(Object.entries(nextPlans.weeks).filter(([key]) => key < week));
+    nextPlans.weeks[week] = { label: 'Quêtes Basic', quests: basicWeekly };
+    nextPlans.rotations = nextPlans.rotations.filter(rule => rule.from < week);
+    nextPlans.defaults = [...(nextPlans.defaults || []).filter(rule => rule.from < week), {from: week, label: 'Quêtes Basic', quests: basicWeekly}];
+    const backupKey = 'rpg-life-before-basic-' + crypto.randomUUID();
+    const writes = {
+      [backupKey]: JSON.stringify({createdAt: new Date().toISOString(), storage: expected}),
+      [QUEST_CONFIG_KEY]: JSON.stringify(QUEST_DEFAULTS),
+      [PLAN_KEY]: JSON.stringify(nextPlans),
+    };
+    try {
+      questEngine.commit(writes, expected);
+    } catch (error) {
+      status.textContent = 'Application impossible : ' + error.message;
+      return;
+    }
+    location.reload();
+  });
+
   const weekly=document.createElement('div');weekly.id='weeklyQuestPanel';weekly.hidden=true;nav.insertAdjacentElement('afterend',weekly);
   let editorOpen=false,lastWeeklySaveNotice='';
   function weeklyHtml(){
