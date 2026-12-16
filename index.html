@@ -5,7 +5,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     /><!-- Incrémenter la version visible dans le titre et les Paramètres à chaque livraison. --><meta name="theme-color" content="#02050e" /><title
-      >RPG LIFE v7.11 · Monarque &amp; Shinobi</title
+      >RPG LIFE Basic v7.12 · Monarque &amp; Shinobi</title
     ><style>
 #history .panel:has(#miniLog),#history .panel:has(#stats) {display:none!important}
 .habit-plan,.exercise-trend,.history-date-filter {margin:12px 0;padding:12px;border:1px solid #405677;border-radius:10px}
@@ -7053,7 +7053,7 @@
                 jour, sans objectif obligatoire. Les malus sont comptabilisés
                 séparément. Aucun bonus de streak.</p
               ></div
-            ><p class="muted">RPG Life · Version 7.11</p></section
+            ><p class="muted">RPG Life Basic · Version 7.12</p></section
           ></main
         ><div class="footer"
           >RPG LIFE · Voie du Monarque &amp; Voie du Shinobi</div
@@ -7071,177 +7071,167 @@
     ><script data-module="legacy-domain">
       const DATA = {
         quests: [
-          {
-            id: 1,
-            module: "Santé",
-            name: "Sommeil : 8 h",
-            xp: 150,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 900001,
-            module: "Santé",
-            name: "Méditation",
-            xp: 50,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 900002,
-            module: "Santé",
-            name: "Maximum 1 café",
-            xp: 50,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 4,
-            module: "Santé",
-            name: "Pornographie",
-            xp: -100,
-            type: "Négatif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 5,
-            module: "Nutrition",
-            name: "Repas équilibré",
-            xp: 75,
-            type: "Positif",
-            limit: 2,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 6,
-            module: "Nutrition",
-            name: "Hydratation : 1,5 L / jour",
-            xp: 50,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 900003,
-            module: "Nutrition",
-            name: "Shaker Protéines",
-            xp: 50,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 900004,
-            module: "Nutrition",
-            name: "Excès alimentaire",
-            xp: -100,
-            type: "Négatif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 10,
-            module: "Sport",
-            name: "Séance de sport",
-            xp: 100,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 11,
-            module: "Sport",
-            name: "6 000 pas",
-            xp: 100,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 900005,
-            module: "Sport",
-            name: "Souplesse",
-            xp: 50,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 13,
-            module: "Sport",
-            name: "Moins de 4 000 pas",
-            xp: -100,
-            type: "Négatif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 900006,
-            module: "Discipline",
-            name: "Apprentissage (Echec / Piano / Guitare)",
-            xp: 100,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 14,
-            module: "Discipline",
-            name: "Lecture",
-            xp: 50,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 16,
-            module: "Discipline",
-            name: "Soin personnel",
-            xp: 50,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 15,
-            module: "Discipline",
-            name: "Mission du jour",
-            xp: 50,
-            type: "Positif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-          {
-            id: 19,
-            module: "Discipline",
-            name: "Temps d’écran mobile excessif (>3h)",
-            xp: -100,
-            type: "Négatif",
-            limit: 1,
-            frequency: 7,
-            active: true,
-          },
-        ],
+  {
+    "id": 1,
+    "module": "Santé",
+    "name": "Sommeil : 8 h",
+    "xp": 100,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 900001,
+    "module": "Santé",
+    "name": "Méditation",
+    "xp": 50,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 170001,
+    "module": "Santé",
+    "name": "Posture : 1 h cumulée",
+    "xp": 50,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 170002,
+    "module": "Santé",
+    "name": "Pause détente",
+    "xp": 50,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 5,
+    "module": "Nutrition",
+    "name": "Repas équilibré",
+    "xp": 100,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 6,
+    "module": "Nutrition",
+    "name": "Hydratation : 1,5 L / jour",
+    "xp": 100,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 170003,
+    "module": "Nutrition",
+    "name": "Fruits et légumes",
+    "xp": 50,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 900004,
+    "module": "Nutrition",
+    "name": "Excès alimentaire",
+    "xp": -100,
+    "type": "Négatif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 10,
+    "module": "Sport",
+    "name": "Séance de sport",
+    "xp": 100,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 11,
+    "module": "Sport",
+    "name": "6 000 pas",
+    "xp": 100,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 900005,
+    "module": "Sport",
+    "name": "Souplesse",
+    "xp": 50,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 13,
+    "module": "Sport",
+    "name": "Moins de 4 000 pas",
+    "xp": -100,
+    "type": "Négatif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 14,
+    "module": "Discipline",
+    "name": "Lecture",
+    "xp": 50,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 900006,
+    "module": "Discipline",
+    "name": "Apprentissage",
+    "xp": 100,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 16,
+    "module": "Discipline",
+    "name": "Soin personnel",
+    "xp": 50,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  },
+  {
+    "id": 15,
+    "module": "Discipline",
+    "name": "Mission du jour",
+    "xp": 50,
+    "type": "Positif",
+    "limit": 1,
+    "frequency": 7,
+    "active": true
+  }
+],
         // V7.7 — Shared curve: 88 000 XP/domain and 352 000 global XP at level 100.
         // Maximum rate: 2 250 XP/week/domain (250/day + 500/week), about 9 months.
         levels: {
@@ -9986,157 +9976,6 @@ ${crown ? `<path d="M112 53L122 17 146 42 160 8 174 42 198 17 208 53" fill="${me
       // V4.8 — Éditeur de quêtes : configuration séparée des validations historiques.
       const QUEST_CONFIG_KEY = "rpg-life-quests-custom-v1";
 
-      // One-time adoption of the new default profile. Keep arbitrary personal edits intact.
-      (() => {
-        const revisionKey = "rpg-life-quest-defaults-photo17-v1",
-          backupKey = "rpg-life-quests-before-photo17-v1";
-        try {
-          if (appStorage.getItem(revisionKey) === "1") return;
-          const raw = localStorage.getItem(QUEST_CONFIG_KEY),
-            checked = appStorage.getItem(QUEST_CONFIG_KEY);
-          if (raw !== null && checked === null) return; // An unreadable original remains protected.
-          const current = raw === null ? null : JSON.parse(checked),
-            legacy = [
-              {
-                id: 1,
-                module: "Santé",
-                name: "Sommeil : 8 h",
-                xp: 150,
-                type: "Positif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 4,
-                module: "Santé",
-                name: "Pornographie",
-                xp: -100,
-                type: "Négatif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 5,
-                module: "Nutrition",
-                name: "Repas équilibré",
-                xp: 50,
-                type: "Positif",
-                limit: 3,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 6,
-                module: "Nutrition",
-                name: "Hydratation : 1,5 L",
-                xp: 100,
-                type: "Positif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 10,
-                module: "Sport",
-                name: "Séance de sport",
-                xp: 150,
-                type: "Positif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 11,
-                module: "Sport",
-                name: "6 000 pas",
-                xp: 100,
-                type: "Positif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 13,
-                module: "Sport",
-                name: "Moins de 4 000 pas",
-                xp: -100,
-                type: "Négatif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 15,
-                module: "Discipline",
-                name: "Mission du jour",
-                xp: 80,
-                type: "Positif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 14,
-                module: "Discipline",
-                name: "Lecture",
-                xp: 60,
-                type: "Positif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 16,
-                module: "Discipline",
-                name: "Soin personnel",
-                xp: 60,
-                type: "Positif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-              {
-                id: 19,
-                module: "Discipline",
-                name: "Temps d’écran excessif",
-                xp: -100,
-                type: "Négatif",
-                limit: 1,
-                frequency: 7,
-                active: true,
-              },
-            ];
-          const equivalent = (a, b) =>
-            Array.isArray(a) &&
-            a.length === b.length &&
-            b.every((q) =>
-              a.some(
-                (x) =>
-                  Number(x.id) === q.id &&
-                  x.module === q.module &&
-                  x.name === q.name &&
-                  Number(x.xp) === q.xp &&
-                  Number(x.limit || 1) === q.limit &&
-                  Number(x.frequency || 7) === q.frequency &&
-                  x.active !== false,
-              ),
-            );
-          const writes = { [revisionKey]: "1" };
-          if (current === null || equivalent(current, legacy)) {
-            if (raw !== null && localStorage.getItem(backupKey) === null)
-              writes[backupKey] = raw;
-            writes[QUEST_CONFIG_KEY] = JSON.stringify(DATA.quests);
-          }
-          appStorage.commit(writes);
-        } catch (error) {
-          console.warn(
-            "Adoption des quêtes par défaut : configuration existante conservée.",
-            error,
-          );
-        }
-      })();
       const QUEST_DEFAULTS = JSON.parse(JSON.stringify(DATA.quests));
       let questEditorOpen = false;
       let questDraft = null;
@@ -15849,12 +15688,12 @@ window.rpgGuild={open,status:()=>({connected:!!uid,enabled:!!mine?.enabled,frien
   const WEEKLY_CAP=500,DEFAULT_WEEKLY_XP=125;
   const xpFor=t=>Number.isSafeInteger(t.xp)?t.xp:DEFAULT_WEEKLY_XP;
   const modules=[
-    {name:'Santé',label:'Bien-être',color:'#f28b94',slug:'sante',tasks:['Respecter mon objectif de sommeil','Prendre un temps de récupération ou de détente','Effectuer une action de prévention ou de soin','Tenir une routine bien-être régulière']},
-    {name:'Nutrition',label:'Nutrition',color:'#76d6a0',slug:'nutrition',tasks:['Préparer plusieurs repas équilibrés','Maintenir une hydratation régulière','Manger des protéines à mes repas principaux','Prévoir mes repas et limiter l’improvisation']},
-    {name:'Sport',label:'Sport',color:'#78bafa',slug:'sport',tasks:['Réaliser mes séances prévues','Faire une séance de mobilité ou de récupération','Progresser sur un exercice ou une compétence','Respecter l’échauffement et la récupération']},
-    {name:'Discipline',label:'Discipline',color:'#c49bff',slug:'discipline',tasks:['Planifier les priorités de la semaine','Lire ou apprendre plusieurs fois','Limiter le temps d’écran non intentionnel','Terminer les tâches importantes prévues']}
+    {name:'Santé',label:'Bien-être',color:'#f28b94',slug:'sante',tasks:['Respecter mon objectif de sommeil au moins 5 nuits','Prendre un temps de détente au moins 3 jours']},
+    {name:'Nutrition',label:'Nutrition',color:'#76d6a0',slug:'nutrition',tasks:['Préparer mes repas pour au moins 3 jours','Manger des fruits et légumes au moins 5 jours']},
+    {name:'Sport',label:'Sport',color:'#78bafa',slug:'sport',tasks:['Réaliser mes 3 séances de sport prévues','Pratiquer la mobilité au moins 3 jours']},
+    {name:'Discipline',label:'Discipline',color:'#c49bff',slug:'discipline',tasks:['Lire au moins 3 jours dans la semaine','Terminer un objectif personnel de la semaine']}
   ];
-  const defaults=()=>modules.map(m=>({name:m.name,tasks:m.tasks.map((name,i)=>({id:m.name+'-'+i,name,xp:DEFAULT_WEEKLY_XP}))}));
+  const defaults=()=>modules.map(m=>({name:m.name,tasks:m.tasks.map((name,i)=>({id:m.name+'-'+i,name,xp:250}))}));
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let config=defaults();
   try{
